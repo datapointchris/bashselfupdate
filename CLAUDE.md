@@ -5,7 +5,7 @@ A public bash library, not a CLI. Nothing here is executed directly except
 
 Unlike most repos here, this one is written to be used by strangers. Treat the
 function names, the README and the header comments as the product — a change
-that is merely convenient for font and theme is not automatically right.
+that is merely convenient for its consumers is not automatically right.
 
 It is the bash sibling of goselfupdate and pyselfupdate. The three
 deliberately share conventions and version precedence. All three have a notify
@@ -116,10 +116,15 @@ one sibling where a bad release is recoverable. Do not rely on that.
 
 ## Consumers
 
-`font` and `theme`. Each `install.sh` calls `install_bashselfupdate` then
-`bashselfupdate_checkout_latest`, and each `bin/` entry point sources
-`load.bash` and calls `bashselfupdate_notify`, `_update`, `_current_version`,
-`_describe` and `_changelog`. Neither keeps a copy of the update logic.
+`font`, `theme` and `zmk`. Each one's `install.sh` calls `install_bashselfupdate`
+and then `bashselfupdate_checkout_latest`. Each one's `bin/` entry point sources
+`load.bash` and calls `bashselfupdate_notify`, `_update`, `_current_version`
+and `_describe`. Only `font` and `theme` also call `_changelog`. None keeps a
+copy of the update logic.
+
+This list is a copy, and the consumers' code is its source. Rebuild it before
+relying on it: run `rg -l 'bashselfupdate_' --glob 'install.sh'` over the
+checkouts of the bash tools that might use this library.
 
 A consumer's installer moves its checkout with `checkout_latest`, never
 `git pull`.

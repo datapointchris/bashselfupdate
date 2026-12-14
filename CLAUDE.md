@@ -38,11 +38,10 @@ The shell rules this library obeys:
 
 The self-update rules it obeys, shared with both siblings:
 
-- **Notify never fails and never prints an error.** An update notice must not
-  break the command the user typed. `<tool> update` is where errors surface.
-- **The timestamp is stamped before the lookup.** Stamping only on success lets
-  an offline user retry on every invocation, and the interval exists to bound
-  the request rate.
+- **The notify path's failure handling is pinned in `tests/notify.bats`**, by
+  "records the failure and stays silent when the remote is unreachable" and "a
+  failed check still consumes its interval". The comments in `lib/notify.sh`
+  say why it is built that way.
 - **The state schema is shared byte-for-byte across all three siblings**, so
   one reader can glob every tool's state with no per-tool knowledge.
 - **Version comparison stays byte-compatible with the siblings**, so the three

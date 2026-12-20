@@ -20,6 +20,9 @@ jobs:
   # Without this, release publishes whatever is on main, linted or not.
   validate:
     uses: ./.github/workflows/validate.yml
+    permissions:
+      actions: write
+      contents: read
 
   # go-semantic-release reads no language, so a bash library that ships only a
   # tag calls it. install.sh and bashselfupdate_latest_tag resolve that tag.

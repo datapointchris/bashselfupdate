@@ -42,7 +42,7 @@ bashselfupdate_update() {
   local before
   before=$(bashselfupdate_current_version "$directory") || return 1
 
-  git -C "$directory" fetch --tags --force --quiet "$remote" 2>/dev/null || return 1
+  _bashselfupdate_git "$directory" fetch --tags --force --quiet "$remote" || return 1
 
   local latest
   latest=$(bashselfupdate_latest_tag "$directory" "$remote") || return 1
@@ -55,7 +55,7 @@ bashselfupdate_update() {
     return 0
   fi
 
-  git -C "$directory" checkout -B "$BASHSELFUPDATE_RELEASE_BRANCH" "$latest" --quiet 2>/dev/null || return 1
+  _bashselfupdate_git "$directory" checkout -B "$BASHSELFUPDATE_RELEASE_BRANCH" "$latest" --quiet || return 1
 
   echo "$before $latest"
 }
@@ -77,12 +77,12 @@ bashselfupdate_checkout_latest() {
   local directory="$1"
   local remote="${2:-origin}"
 
-  git -C "$directory" fetch --tags --force --quiet "$remote" 2>/dev/null || return 1
+  _bashselfupdate_git "$directory" fetch --tags --force --quiet "$remote" || return 1
 
   local latest
   latest=$(bashselfupdate_latest_tag "$directory" "$remote") || return 1
 
-  git -C "$directory" checkout -B "$BASHSELFUPDATE_RELEASE_BRANCH" "$latest" --quiet 2>/dev/null || return 1
+  _bashselfupdate_git "$directory" checkout -B "$BASHSELFUPDATE_RELEASE_BRANCH" "$latest" --quiet || return 1
 
   echo "$latest"
 }
@@ -98,5 +98,5 @@ bashselfupdate_changelog() {
   [[ -n "$from" && -n "$to" && "$from" != "$to" ]] || return 0
   bashselfupdate_is_valid_version "$from" || return 0
 
-  git -C "$directory" log --format='%s' "${from}..${to}" 2>/dev/null || true
+  _bashselfupdate_git "$directory" log --format='%s' "${from}..${to}" || true
 }

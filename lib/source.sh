@@ -7,6 +7,20 @@
 # git remote rather than only GitHub. goselfupdate needs the API because it has
 # to find a release *asset*, the binary. A bash tool's release is the tag itself.
 
+# Runs git in a checkout. Every git call in lib/ goes through here.
+#
+# Usage: _bashselfupdate_git <directory> <git arguments...>
+#
+# Returns git's own status, and each caller decides what a failure means for
+# its own question. stderr is discarded because no caller prints git's errors:
+# the notify path stays silent, and `update` reports a failure by its status.
+# This is the one place a timeout or an environment change for git attaches.
+_bashselfupdate_git() {
+  local directory="$1"
+  shift
+  git -C "$directory" "$@" 2>/dev/null
+}
+
 # Echoes the tag a checkout is sitting exactly on, or returns non-zero.
 #
 # `git tag --points-at HEAD`, never a `git describe` string, and this is the
@@ -37,7 +51,7 @@ bashselfupdate_current_version() {
     if [[ -z "$best" ]] || [[ "$(bashselfupdate_compare_versions "$tag" "$best")" == "1" ]]; then
       best="$tag"
     fi
-  done < <(git -C "$directory" tag --points-at HEAD 2>/dev/null)
+  done < <(_bashselfupdate_git "$directory" tag --points-at HEAD)
 
   [[ -n "$best" ]] || return 1
   echo "$best"
@@ -49,7 +63,7 @@ bashselfupdate_current_version() {
 # this to the gate; see bashselfupdate_current_version for why.
 bashselfupdate_describe() {
   local directory="$1"
-  git -C "$directory" describe --tags --always 2>/dev/null
+  _bashselfupdate_git "$directory" describe --tags --always
 }
 
 # Echoes every v* tag the remote publishes, one per line.
@@ -60,7 +74,7 @@ bashselfupdate_remote_tags() {
   local directory="$1"
   local remote="${2:-origin}"
 
-  git -C "$directory" ls-remote --tags --refs "$remote" 'v*' 2>/dev/null \
+  _bashselfupdate_git "$directory" ls-remote --tags --refs "$remote" 'v*' \
     | awk '{print $2}' | sed 's|^refs/tags/||'
 }
 

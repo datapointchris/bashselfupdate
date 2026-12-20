@@ -20,7 +20,7 @@ three different operations.
 | --- | --- |
 | `load.bash` | The entry point. Sources everything else |
 | `lib/version.sh` | Semantic version comparison, replacing `sort -V` |
-| `lib/source.sh` | Reading tags from a remote |
+| `lib/source.sh` | `_bashselfupdate_git`, the one door to git, and reading tags from a remote |
 | `lib/update.sh` | `check`, `update`, `changelog` |
 | `lib/state.sh` | The shared `autoupdate-<machine>.json` schema, and the machine derivation that names it |
 | `lib/notify.sh` | The gate, the interval, the notice |
@@ -66,6 +66,25 @@ What is specific to this repo:
   the same cases goselfupdate and pyselfupdate assert.
 - `tests/version.bats` is where the shared ordering matrix is asserted for the
   bash implementation.
+
+## Every external effect has one door
+
+Anything that leaves the process goes through one named function, and every
+caller uses it. A timeout, an environment change or a test stub then attaches
+to that function once.
+
+- **git** runs only through `_bashselfupdate_git` in `lib/source.sh`. It takes
+  the checkout and git's arguments, discards stderr and returns git's status.
+  Each caller decides what a failure means for its own question.
+- **The network** is reached only by the two remote operations, both through
+  that function: `ls-remote` in `bashselfupdate_remote_tags`, and `fetch` in
+  `update` and `checkout_latest`. Notify reaches it only through
+  `bashselfupdate_latest_tag`.
+- **The one file this library writes** is the state file, written only by
+  `bashselfupdate_state_write` and read only by `bashselfupdate_state_read`.
+- **`install.sh` is the one exception.** It calls git itself, because it
+  sources the installed version it is replacing, and a version older than the
+  door has no door to call.
 
 ## Where the three version traps are handled
 

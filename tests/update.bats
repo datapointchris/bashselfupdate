@@ -10,9 +10,7 @@ load "$HOME/.local/lib/bats-assert/load.bash"
 
 setup() {
   load helpers
-  source "$BATS_TEST_DIRNAME/../lib/version.sh"
-  source "$BATS_TEST_DIRNAME/../lib/source.sh"
-  source "$BATS_TEST_DIRNAME/../lib/update.sh"
+  source "$BATS_TEST_DIRNAME/../load.bash"
 
   clear_git_environment
 

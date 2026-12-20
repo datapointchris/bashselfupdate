@@ -10,11 +10,7 @@ load "$HOME/.local/lib/bats-assert/load.bash"
 
 setup() {
   load helpers
-  source "$BATS_TEST_DIRNAME/../lib/version.sh"
-  source "$BATS_TEST_DIRNAME/../lib/state.sh"
-  source "$BATS_TEST_DIRNAME/../lib/source.sh"
-  source "$BATS_TEST_DIRNAME/../lib/update.sh"
-  source "$BATS_TEST_DIRNAME/../lib/notify.sh"
+  source "$BATS_TEST_DIRNAME/../load.bash"
 
   clear_git_environment
   clear_gate_environment
@@ -131,11 +127,7 @@ notify_interactively() {
   for variable in CI BUILD_NUMBER RUN_ID GITHUB_ACTIONS CODESPACES; do
     rm -f "$STATE"
     env "$variable=1" bash -c "
-      source '$BATS_TEST_DIRNAME/../lib/version.sh'
-      source '$BATS_TEST_DIRNAME/../lib/state.sh'
-      source '$BATS_TEST_DIRNAME/../lib/source.sh'
-      source '$BATS_TEST_DIRNAME/../lib/update.sh'
-      source '$BATS_TEST_DIRNAME/../lib/notify.sh'
+      source '$BATS_TEST_DIRNAME/../load.bash'
       bashselfupdate_notify demo '$CHECKOUT'
     " >/dev/null 2>&1
     [[ ! -f "$STATE" ]]

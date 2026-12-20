@@ -41,13 +41,12 @@ fi
 # the header of lib/version.sh says why.
 #
 # Sourced from $INSTALL_DIR, which at this point still holds the version being
-# replaced. That is why this script uses only two functions and one constant
-# from these files and spells the checkout out below: see the note there.
-# lib/update.sh is sourced for BASHSELFUPDATE_RELEASE_BRANCH, so the branch a
-# checkout sits on is named in one place.
-source "$INSTALL_DIR/lib/version.sh"
-source "$INSTALL_DIR/lib/source.sh"
-source "$INSTALL_DIR/lib/update.sh"
+# replaced. That is why this script uses only bashselfupdate_latest_tag and
+# BASHSELFUPDATE_RELEASE_BRANCH and spells the checkout out below: see the note
+# there. It sources load.bash, the entry point every release since v1.0.0
+# ships, so which files make up the library is decided in that one file, and
+# the branch a checkout sits on is named in one place.
+source "$INSTALL_DIR/load.bash"
 
 # Moved with fetch and `checkout -B release`, never `git pull`, which is what
 # makes re-running this script safe. bashselfupdate_update in lib/update.sh
@@ -58,9 +57,8 @@ source "$INSTALL_DIR/lib/update.sh"
 # bootstrap: it sources from $INSTALL_DIR, which still holds the version being
 # replaced, so depending on a function to install the version that defines it
 # fails on exactly the update that introduces it. A bootstrap cannot call
-# forward into what it is bootstrapping. The two version.sh/source.sh functions
-# and update.sh's branch constant are the minimum it needs, and all three have
-# been stable since v1.0.0.
+# forward into what it is bootstrapping. latest_tag and the branch constant are
+# the minimum it needs, and both have been stable since v1.0.0.
 if [[ -n "$REQUESTED_TAG" ]]; then
   TAG="$REQUESTED_TAG"
 else

@@ -57,6 +57,9 @@ bashselfupdate_describe() {
 
 # Echoes every v* tag the remote publishes, one per line.
 #
+# The 'v*' pattern only narrows what the remote sends. _bashselfupdate_highest
+# still checks each tag against _bashselfupdate_is_release_tag.
+#
 # --refs strips the ^{} peeled entries an annotated tag adds, which would
 # otherwise appear as a second, identically named candidate.
 bashselfupdate_remote_tags() {
@@ -83,8 +86,17 @@ bashselfupdate_latest_tag() {
   _bashselfupdate_highest "$skip_prereleases" < <(bashselfupdate_remote_tags "$directory" "$remote")
 }
 
-# Reads tags on stdin, one per line, and echoes the highest valid version
-# among them. Returns non-zero when none is valid.
+# Whether a tag names a release: a leading v, then a valid version.
+#
+# The one definition of a release tag. bashselfupdate_is_valid_version also
+# accepts a bare 1.2.3, because version comparison is shared with the siblings,
+# but a release is always published as a v* tag.
+_bashselfupdate_is_release_tag() {
+  [[ "$1" == v* ]] && bashselfupdate_is_valid_version "$1"
+}
+
+# Reads tags on stdin, one per line, and echoes the highest release tag among
+# them. Returns non-zero when none is a release tag.
 #
 # Usage: _bashselfupdate_highest [skip-prereleases]
 #
@@ -101,7 +113,7 @@ _bashselfupdate_highest() {
   local best="" tag
   while IFS= read -r tag; do
     [[ -n "$tag" ]] || continue
-    bashselfupdate_is_valid_version "$tag" || continue
+    _bashselfupdate_is_release_tag "$tag" || continue
     if [[ -n "$skip_prereleases" ]] && bashselfupdate_is_prerelease "$tag"; then
       continue
     fi

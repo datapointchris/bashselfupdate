@@ -78,7 +78,7 @@ to that function once.
   Each caller decides what a failure means for its own question.
 - **The network** is reached only by the two remote operations, both through
   that function: `ls-remote` in `bashselfupdate_remote_tags`, and `fetch` in
-  `update` and `checkout_latest`. Notify reaches it only through
+  `_bashselfupdate_fetch_latest`, which `update` and `checkout_latest` share. Notify reaches it only through
   `bashselfupdate_latest_tag`.
 - **The one file this library writes** is the state file, written only by
   `bashselfupdate_state_write` and read only by `bashselfupdate_state_read`.

@@ -42,10 +42,8 @@ bashselfupdate_update() {
   local before
   before=$(bashselfupdate_current_version "$directory") || return 1
 
-  _bashselfupdate_git "$directory" fetch --tags --force --quiet "$remote" || return 1
-
   local latest
-  latest=$(bashselfupdate_latest_tag "$directory" "$remote") || return 1
+  latest=$(_bashselfupdate_fetch_latest "$directory" "$remote") || return 1
 
   if [[ "$before" == "$latest" ]]; then
     return 0
@@ -55,7 +53,7 @@ bashselfupdate_update() {
     return 0
   fi
 
-  _bashselfupdate_git "$directory" checkout -B "$BASHSELFUPDATE_RELEASE_BRANCH" "$latest" --quiet || return 1
+  _bashselfupdate_checkout_release "$directory" "$latest" || return 1
 
   echo "$before $latest"
 }
@@ -77,14 +75,32 @@ bashselfupdate_checkout_latest() {
   local directory="$1"
   local remote="${2:-origin}"
 
-  _bashselfupdate_git "$directory" fetch --tags --force --quiet "$remote" || return 1
-
   local latest
-  latest=$(bashselfupdate_latest_tag "$directory" "$remote") || return 1
+  latest=$(_bashselfupdate_fetch_latest "$directory" "$remote") || return 1
 
-  _bashselfupdate_git "$directory" checkout -B "$BASHSELFUPDATE_RELEASE_BRANCH" "$latest" --quiet || return 1
+  _bashselfupdate_checkout_release "$directory" "$latest" || return 1
 
   echo "$latest"
+}
+
+# Fetches the remote's tags and echoes the newest release among them.
+#
+# The fetch comes first so that the checkout holds the tag it is about to be
+# moved to. Returns non-zero when either step fails.
+_bashselfupdate_fetch_latest() {
+  local directory="$1" remote="$2"
+
+  _bashselfupdate_git "$directory" fetch --tags --force --quiet "$remote" || return 1
+  bashselfupdate_latest_tag "$directory" "$remote"
+}
+
+# Stands a checkout on a tag, on the release branch.
+#
+# `checkout -B` keeps HEAD attached to a branch; bashselfupdate_update says why
+# that matters.
+_bashselfupdate_checkout_release() {
+  local directory="$1" tag="$2"
+  _bashselfupdate_git "$directory" checkout -B "$BASHSELFUPDATE_RELEASE_BRANCH" "$tag" --quiet
 }
 
 # Commit subjects between two tags, one per line, newest first.

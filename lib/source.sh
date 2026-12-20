@@ -43,18 +43,7 @@ _bashselfupdate_git() {
 # installed.
 bashselfupdate_current_version() {
   local directory="$1"
-
-  local best="" tag
-  while IFS= read -r tag; do
-    [[ -n "$tag" ]] || continue
-    bashselfupdate_is_valid_version "$tag" || continue
-    if [[ -z "$best" ]] || [[ "$(bashselfupdate_compare_versions "$tag" "$best")" == "1" ]]; then
-      best="$tag"
-    fi
-  done < <(_bashselfupdate_git "$directory" tag --points-at HEAD)
-
-  [[ -n "$best" ]] || return 1
-  echo "$best"
+  _bashselfupdate_highest < <(_bashselfupdate_git "$directory" tag --points-at HEAD)
 }
 
 # Echoes a human-readable description of a checkout, tagged or not.
@@ -80,11 +69,6 @@ bashselfupdate_remote_tags() {
 
 # Echoes the newest tag the remote publishes, or nothing.
 #
-# Sorted with this library's own comparator, never `sort -V` or git's
-# `--sort=-v:refname`; the header of lib/version.sh says why. Picking the
-# maximum by comparison is O(n) and keeps all three libraries agreeing on what
-# "newest" means.
-#
 # Pre-releases are skipped unless BASHSELFUPDATE_ALLOW_PRERELEASE is set. This
 # matches the siblings, where the same default is spelled `AllowPrerelease` and
 # `allow_prerelease` -- and GitHub's own /releases/latest, which excludes them.
@@ -93,17 +77,38 @@ bashselfupdate_latest_tag() {
   local directory="$1"
   local remote="${2:-origin}"
 
+  local skip_prereleases=skip-prereleases
+  [[ -z ${BASHSELFUPDATE_ALLOW_PRERELEASE+x} ]] || skip_prereleases=""
+
+  _bashselfupdate_highest "$skip_prereleases" < <(bashselfupdate_remote_tags "$directory" "$remote")
+}
+
+# Reads tags on stdin, one per line, and echoes the highest valid version
+# among them. Returns non-zero when none is valid.
+#
+# Usage: _bashselfupdate_highest [skip-prereleases]
+#
+# Any non-empty argument also drops pre-releases. Both the current version and
+# the newest release are chosen here, so the two answers come from one rule.
+#
+# Ranked with this library's own comparator, never `sort -V` or git's
+# `--sort=-v:refname`; the header of lib/version.sh says why. Picking the
+# maximum by comparison is O(n) and keeps all three libraries agreeing on what
+# "newest" means.
+_bashselfupdate_highest() {
+  local skip_prereleases="${1:-}"
+
   local best="" tag
   while IFS= read -r tag; do
     [[ -n "$tag" ]] || continue
     bashselfupdate_is_valid_version "$tag" || continue
-    if [[ -z ${BASHSELFUPDATE_ALLOW_PRERELEASE+x} ]] && bashselfupdate_is_prerelease "$tag"; then
+    if [[ -n "$skip_prereleases" ]] && bashselfupdate_is_prerelease "$tag"; then
       continue
     fi
     if [[ -z "$best" ]] || [[ "$(bashselfupdate_compare_versions "$tag" "$best")" == "1" ]]; then
       best="$tag"
     fi
-  done < <(bashselfupdate_remote_tags "$directory" "$remote")
+  done
 
   [[ -n "$best" ]] || return 1
   echo "$best"

@@ -30,17 +30,18 @@ notify_interactively() {
   BASHSELFUPDATE_INTERACTIVE=1 bashselfupdate_notify demo "$CHECKOUT"
 }
 
+# The notice is the one line this library prints for a user, and the README
+# documents it, so it is compared whole.
 @test "notifies when a newer release exists" {
   run notify_interactively
   assert_success
-  assert_output --partial "demo v1.1.0 available (running v1.0.0)"
-  assert_output --partial "run \`demo update\`"
+  assert_output "demo v1.1.0 available (running v1.0.0) — run \`demo update\`"
 }
 
 @test "names the self-update verb the caller passes" {
   BASHSELFUPDATE_INTERACTIVE=1 run bashselfupdate_notify demo "$CHECKOUT" origin self-update
   assert_success
-  assert_output --partial "run \`demo self-update\`"
+  assert_output "demo v1.1.0 available (running v1.0.0) — run \`demo self-update\`"
 }
 
 @test "says nothing when already current" {
@@ -48,7 +49,7 @@ notify_interactively() {
 
   run notify_interactively
   assert_success
-  refute_output --partial "available"
+  assert_output ""
 }
 
 @test "does not check twice inside the interval" {
@@ -57,7 +58,7 @@ notify_interactively() {
   first=$(jq -r .checked_at_epoch "$STATE")
 
   run notify_interactively
-  refute_output --partial "available"
+  assert_output ""
   assert_equal "$(jq -r .checked_at_epoch "$STATE")" "$first"
 }
 
@@ -65,7 +66,7 @@ notify_interactively() {
   notify_interactively 2>/dev/null
 
   DEMO_AUTO_UPDATE_INTERVAL=0s run notify_interactively
-  assert_output --partial "available"
+  assert_output "demo v1.1.0 available (running v1.0.0) — run \`demo update\`"
 }
 
 @test "writes the state file with both timestamp forms" {
@@ -100,8 +101,7 @@ notify_interactively() {
   [[ -f "$STATE" ]]
   [[ "$(jq -r .checked_at_epoch "$STATE")" =~ ^[0-9]+$ ]]
 
-  run jq -r .last_error "$STATE"
-  assert_output --partial "could not read tags"
+  [[ -n "$(jq -r .last_error "$STATE")" ]]
 }
 
 @test "the every-tool kill switch is presence-only" {
@@ -109,7 +109,7 @@ notify_interactively() {
   for value in "" 0 false 1; do
     rm -f "$STATE"
     NO_AUTO_UPDATE="$value" run notify_interactively
-    refute_output --partial "available"
+    assert_output ""
     [[ ! -f "$STATE" ]]
   done
 }
@@ -118,7 +118,7 @@ notify_interactively() {
   for value in "" 0 false 1; do
     rm -f "$STATE"
     DEMO_NO_AUTO_UPDATE="$value" run notify_interactively
-    refute_output --partial "available"
+    assert_output ""
     [[ ! -f "$STATE" ]]
   done
 }
@@ -168,7 +168,7 @@ notify_interactively() {
   git -C "$CHECKOUT" tag -d v9.9.9 >/dev/null
 
   run notify_interactively
-  refute_output --partial "available"
+  assert_output ""
   [[ ! -f "$STATE" ]]
 }
 

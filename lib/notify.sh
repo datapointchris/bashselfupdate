@@ -184,6 +184,8 @@ _bashselfupdate_parse_interval() {
   local unit="${raw:${#number}}"
 
   [[ "$number" =~ ^[0-9]+$ ]] || return 1
+  # bash reads a leading zero as octal, so 08 is an error and 010 is 8.
+  number=$((10#$number))
 
   case "$unit" in
     s | '') echo "$number" ;;

@@ -105,6 +105,9 @@ bashselfupdate_state_write() {
   now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
   local temporary="${directory}/.${filename}.tmp.$$"
+  # stderr is redirected before the file is opened. bash applies redirections
+  # left to right and reports a refused open on stderr as it stands then, and
+  # the notify path must not print one.
   if jq -n \
     --argjson schema "$BASHSELFUPDATE_SCHEMA" \
     --arg tool "$tool" \
@@ -116,7 +119,7 @@ bashselfupdate_state_write() {
     '{schema: $schema, tool: $tool, checked_at: $checked_at,
       checked_at_epoch: $checked_at_epoch, current_version: $current_version,
       latest_version: $latest_version, last_error: $last_error}' \
-    >"$temporary" 2>/dev/null; then
+    2>/dev/null >"$temporary"; then
     mv -f "$temporary" "$path" 2>/dev/null || rm -f "$temporary"
   else
     rm -f "$temporary"

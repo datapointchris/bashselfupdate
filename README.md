@@ -82,8 +82,11 @@ bash -c 'source "${XDG_LIB_HOME:-$HOME/.local/lib}/bashselfupdate/load.bash" && 
 ```
 
 `update` refuses a checkout that does not sit exactly on a release tag, so a
-working copy never updates itself. An installer needs the opposite, which is
-why it calls `checkout_latest`.
+working copy with commits past a release never updates itself. The tag is the
+whole test, whatever branch the checkout is on. A clone of `main` whose HEAD is
+a release commit does update, and lands on the `release` branch. An installer
+has to move a checkout that sits on no tag, which is why it calls
+`checkout_latest`.
 
 ## `bashselfupdate_notify` — one line a day on stderr, and never a failure
 

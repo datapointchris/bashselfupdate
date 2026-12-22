@@ -65,9 +65,10 @@ bashselfupdate_update() {
 #
 # This is the installer's operation, not the user's. `bashselfupdate_update`
 # refuses a checkout that is not sitting exactly on a tag, which is right for
-# `<tool> update` -- a working copy must not silently self-update. An installer
-# needs the opposite: a fresh `git clone` lands on the default branch, and
-# putting it on the latest release is the entire job.
+# `<tool> update` -- a working copy with commits past a release must not
+# silently self-update. An installer needs the opposite: a fresh `git clone`
+# lands on the default branch, and putting it on the latest release is the
+# entire job.
 #
 # It exists here because every consumer's install.sh otherwise reimplements the
 # checkout-onto-a-branch line, which is the one line this library exists to own.

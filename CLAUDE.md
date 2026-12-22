@@ -113,11 +113,12 @@ exports one — so `git add` in a throwaway repository builds a tree from *that*
 index and dies on blobs it has never seen. The symptom is a corrupt-object
 error naming an unrelated file, and it appears only under the commit hook.
 
-**Terminal detection is overridden, never faked.** `script` needs a controlling
-terminal to allocate a pty, and neither a test runner nor a CI step has one, so
-a pty-based test cannot work at all. `BASHSELFUPDATE_INTERACTIVE` is the seam,
-and it mirrors pyselfupdate's `notify(interactive=...)` — a real affordance for
-a tool piping into a pager, not a test-only backdoor.
+**Terminal detection is overridden, never faked.** Neither stream of a test
+runner or a CI step is a terminal. util-linux `script` can allocate a pty there,
+with no controlling terminal, but the suite does not depend on it.
+`BASHSELFUPDATE_INTERACTIVE` is the seam, and it mirrors pyselfupdate's
+`notify(interactive=...)` — a real affordance for a tool piping into a pager,
+not a test-only backdoor.
 
 **Every skip test also asserts the state file was not written.** That absence is
 the only observable proof the remote was never consulted.

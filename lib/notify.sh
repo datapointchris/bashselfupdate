@@ -57,9 +57,9 @@ _bashselfupdate_gate() {
   # BASHSELFUPDATE_INTERACTIVE overrides the detection: set it to 0 from a tool
   # that already knows it is writing somewhere a human will not read -- into a
   # pager, a log, a structured-output mode -- since nothing about the streams
-  # themselves reveals that. It is also the only way to test the rest of this
-  # gate, because allocating a pty requires a controlling terminal that neither
-  # a test runner nor a CI step has.
+  # themselves reveals that. It is also how the suite tests the rest of this
+  # gate without allocating a pty, since neither stream of a test runner or a CI
+  # step is a terminal.
   if ! _bashselfupdate_is_interactive; then
     BASHSELFUPDATE_SKIP_REASON=not-a-tty
     return 1

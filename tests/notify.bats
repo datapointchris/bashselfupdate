@@ -22,10 +22,10 @@ setup() {
 }
 
 # The gate requires both streams to be terminals, which neither a test runner nor
-# a CI step provides -- `script` needs a controlling terminal to copy attributes
-# from, and there is none. So terminal detection is overridden rather than faked,
-# which is the same seam pyselfupdate exposes as notify(interactive=...) and is a
-# real affordance for a tool writing into a pager.
+# a CI step provides. util-linux `script` could allocate a pty, but the suite does
+# not depend on it. So terminal detection is overridden rather than faked, which
+# is the same seam pyselfupdate exposes as notify(interactive=...) and is a real
+# affordance for a tool writing into a pager.
 notify_interactively() {
   BASHSELFUPDATE_INTERACTIVE=1 bashselfupdate_notify demo "$CHECKOUT"
 }

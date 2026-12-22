@@ -37,7 +37,8 @@ checkout in a known place, which is exactly what the tools it serves are.
 Re-running the installer fetches and moves the existing checkout. A directory
 at the install path that is not a git checkout is deleted and cloned fresh.
 `BASHSELFUPDATE_INSTALL_DIR` overrides the path. `BASHSELFUPDATE_REPO_URL`
-installs from a fork.
+installs from a fork, and points an existing checkout's `origin` at it. Without
+it, a re-run keeps the `origin` the checkout already has.
 
 It requires `git`, `jq` and bash 3.2 or later, on Linux or macOS. Bash 3.2 is
 the one macOS ships, so a stock Mac needs no Homebrew bash. The library itself

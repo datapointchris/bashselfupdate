@@ -28,6 +28,11 @@ fi
 
 if [[ -d "$INSTALL_DIR/.git" ]]; then
   info "Updating existing installation in $INSTALL_DIR"
+  # Only when the variable is set, because REPO_URL's default would move a
+  # checkout installed from a fork back to the main repository.
+  if [[ -n "${BASHSELFUPDATE_REPO_URL:-}" ]]; then
+    git -C "$INSTALL_DIR" remote set-url origin "$REPO_URL"
+  fi
   git -C "$INSTALL_DIR" fetch --tags --force --quiet origin
 else
   info "Cloning into $INSTALL_DIR"

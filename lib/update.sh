@@ -29,12 +29,13 @@ bashselfupdate_check() {
 #
 # Echoes "<from> <to>" when it moved, nothing when already current.
 #
-# Moves with fetch and `checkout -B`, never `git pull`, so it works from any
-# state the checkout is in. `-B release` keeps HEAD attached to a branch, where a
-# plain `git checkout <tag>` would detach it. Neither state has an upstream, so
-# `git pull` fails on both: "You are not currently on a branch" when detached,
-# "There is no tracking information for the current branch" on `release`. That
-# is why an installer calls bashselfupdate_checkout_latest rather than pulling.
+# Moves with fetch and `checkout -B`, never `git pull`, so it works on a branch
+# and on a detached HEAD alike. `-B release` keeps HEAD attached to a branch,
+# where a plain `git checkout <tag>` would detach it. Neither state has an
+# upstream, so `git pull` fails on both: "You are not currently on a branch"
+# when detached, "There is no tracking information for the current branch" on
+# `release`. That is why an installer calls bashselfupdate_checkout_latest
+# rather than pulling.
 bashselfupdate_update() {
   local directory="$1"
   local remote="${2:-origin}"
@@ -58,10 +59,10 @@ bashselfupdate_update() {
   echo "$before $latest"
 }
 
-# Moves a checkout to the newest published tag from any starting state.
+# Moves a checkout to the newest published tag from any starting commit.
 #
-# Echoes the tag. Unlike bashselfupdate_update this has no precondition: the
-# checkout may be on a branch, on an older tag, or on an untagged commit.
+# Echoes the tag. Unlike bashselfupdate_update this does not ask what HEAD sits
+# on: the checkout may be on a branch, on an older tag, or on an untagged commit.
 #
 # This is the installer's operation, not the user's. `bashselfupdate_update`
 # refuses a checkout that is not sitting exactly on a tag, which is right for
@@ -98,7 +99,8 @@ _bashselfupdate_fetch_latest() {
 # Stands a checkout on a tag, on the release branch.
 #
 # `checkout -B` keeps HEAD attached to a branch; bashselfupdate_update says why
-# that matters.
+# that matters. It runs without --force, so git refuses, and this returns
+# non-zero, when the tag would overwrite uncommitted edits.
 _bashselfupdate_checkout_release() {
   local directory="$1" tag="$2"
   _bashselfupdate_git "$directory" checkout -B "$BASHSELFUPDATE_RELEASE_BRANCH" "$tag" --quiet

@@ -60,7 +60,7 @@ fi
 bashselfupdate_update "$MYTOOL_APP_DIR"            # "<from> <to>" when it moved, nothing when current
 
 # install.sh, once the library is installed and sourced, where it ran git pull
-bashselfupdate_checkout_latest "$MYTOOL_APP_DIR"   # the newest release from any state; echoes the tag
+bashselfupdate_checkout_latest "$MYTOOL_APP_DIR"   # the newest release from any commit; echoes the tag
 ```
 
 Then, from a terminal, with the tool published at two releases or more:
@@ -155,7 +155,7 @@ update)
     exit 1
   fi
   if ! moved=$(bashselfupdate_update "$MYTOOL_APP_DIR"); then
-    echo "✗ could not reach the remote or find a release" >&2
+    echo "✗ no reachable remote, no release, or local edits in the way" >&2
     exit 1
   fi
   if [[ -z "$moved" ]]; then
@@ -168,26 +168,32 @@ update)
   ;;
 ```
 
-`update` returns one non-zero for three causes: a checkout off a release tag,
-an unreachable remote, and a remote with no releases. The first is what anyone
-running the tool from a clone hits. "Could not reach the remote" would mislead
-them. So the worked command asks `bashselfupdate_current_version` first and
-gives that case its own message.
+`update` returns one non-zero for four causes: a checkout off a release tag, an
+unreachable remote, a remote with no releases, and uncommitted edits that the
+new release would overwrite. The first is what anyone running the tool from a
+clone hits. "No reachable remote" would mislead them. So the worked command
+asks `bashselfupdate_current_version` first and gives that case its own
+message.
 
 It never moves a checkout backward. It checks out onto the `release` branch,
 never a detached HEAD. `changelog` is silent on failure, because a missing
 changelog must not fail an update that already succeeded.
 
-## `bashselfupdate_checkout_latest` — the installer's move, from any starting state
+## `bashselfupdate_checkout_latest` — the installer's move, from any starting commit
 
 ```bash
 bashselfupdate_checkout_latest "$MYTOOL_APP_DIR"   # fetch, then the newest release onto the release branch; echoes the tag
 ```
 
 A fresh `git clone` lands on the default branch. Between releases that branch
-is ahead of the newest tag, so `update` refuses it. `checkout_latest` has no
-precondition. The checkout may be on a branch, an older tag or an untagged
-commit. It is idempotent, which is what makes re-running an installer safe.
+is ahead of the newest tag, so `update` refuses it. `checkout_latest` accepts
+any starting commit: a branch, an older tag or an untagged commit. It is
+idempotent, which is what makes re-running an installer safe.
+
+It never overwrites uncommitted edits. When the release changes a file that has
+some, it leaves the checkout as it was, prints nothing and returns non-zero. An
+unreachable remote and a remote with no releases do the same, so give the
+failure a message in your installer.
 
 **Replace `git pull` in your installer with it.** A checkout that `update` has
 moved has no upstream to pull from. On a detached HEAD, which a plain
@@ -269,7 +275,7 @@ interval exists to bound the request rate, and only this ordering does that.
 | `bashselfupdate_enabled <tool> <dir>` | Echoes the skip reason, or nothing |
 | `bashselfupdate_check <dir> [remote]` | `<current> <latest>` when behind |
 | `bashselfupdate_update <dir> [remote]` | Moves a released checkout; `<from> <to>` |
-| `bashselfupdate_checkout_latest <dir> [remote]` | Moves it from *any* state; echoes the tag. For installers |
+| `bashselfupdate_checkout_latest <dir> [remote]` | Moves it from *any* commit; echoes the tag. For installers |
 | `bashselfupdate_changelog <dir> <from> <to>` | Commit subjects, one per line, newest first |
 | `bashselfupdate_current_version <dir>` | The highest release tag on HEAD, or non-zero |
 | `bashselfupdate_describe <dir>` | Human-readable, tagged or not |

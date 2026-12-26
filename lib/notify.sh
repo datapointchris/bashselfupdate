@@ -97,7 +97,7 @@ _bashselfupdate_gate() {
 #
 # Usage: bashselfupdate_notify <tool> <dir> [remote] [verb]
 bashselfupdate_notify() {
-  local tool="$1" directory="$2" remote="${3:-origin}" verb="${4:-update}"
+  local tool="$1" directory="$2" remote="${3:-$BASHSELFUPDATE_DEFAULT_REMOTE}" verb="${4:-update}"
 
   # _bashselfupdate_gate, not bashselfupdate_enabled: the gate has to be
   # evaluated against this caller's stdout, and any way of discarding the

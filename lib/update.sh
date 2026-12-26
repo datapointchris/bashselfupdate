@@ -11,7 +11,7 @@ BASHSELFUPDATE_RELEASE_BRANCH="release"
 # Returns non-zero when the checkout or the remote cannot be read.
 bashselfupdate_check() {
   local directory="$1"
-  local remote="${2:-origin}"
+  local remote="${2:-$BASHSELFUPDATE_DEFAULT_REMOTE}"
 
   local current latest
   current=$(bashselfupdate_current_version "$directory") || return 1
@@ -38,7 +38,7 @@ bashselfupdate_check() {
 # rather than pulling.
 bashselfupdate_update() {
   local directory="$1"
-  local remote="${2:-origin}"
+  local remote="${2:-$BASHSELFUPDATE_DEFAULT_REMOTE}"
 
   local before
   before=$(bashselfupdate_current_version "$directory") || return 1
@@ -75,7 +75,7 @@ bashselfupdate_update() {
 # checkout-onto-a-branch line, which is the one line this library exists to own.
 bashselfupdate_checkout_latest() {
   local directory="$1"
-  local remote="${2:-origin}"
+  local remote="${2:-$BASHSELFUPDATE_DEFAULT_REMOTE}"
 
   local latest
   latest=$(_bashselfupdate_fetch_latest "$directory" "$remote") || return 1

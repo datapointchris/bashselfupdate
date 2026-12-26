@@ -7,6 +7,10 @@
 # git remote rather than only GitHub. goselfupdate needs the API because it has
 # to find a release *asset*, the binary. A bash tool's release is the tag itself.
 
+# The remote every function reads releases from unless its caller names
+# another. It is the name `git clone` gives the repository it cloned from.
+BASHSELFUPDATE_DEFAULT_REMOTE="origin"
+
 # Runs git in a checkout. Every git call in lib/ goes through here.
 #
 # Usage: _bashselfupdate_git <directory> <git arguments...>
@@ -64,7 +68,7 @@ bashselfupdate_describe() {
 # otherwise appear as a second, identically named candidate.
 bashselfupdate_remote_tags() {
   local directory="$1"
-  local remote="${2:-origin}"
+  local remote="${2:-$BASHSELFUPDATE_DEFAULT_REMOTE}"
 
   _bashselfupdate_git "$directory" ls-remote --tags --refs "$remote" 'v*' \
     | awk '{print $2}' | sed 's|^refs/tags/||'
@@ -78,7 +82,7 @@ bashselfupdate_remote_tags() {
 # Precedence alone would happily offer v2.0.0-rc.1 to someone on v1.1.0.
 bashselfupdate_latest_tag() {
   local directory="$1"
-  local remote="${2:-origin}"
+  local remote="${2:-$BASHSELFUPDATE_DEFAULT_REMOTE}"
 
   local skip_prereleases=skip-prereleases
   [[ -z ${BASHSELFUPDATE_ALLOW_PRERELEASE+x} ]] || skip_prereleases=""

@@ -46,8 +46,9 @@ fi
 # the header of lib/version.sh says why.
 #
 # Sourced from $INSTALL_DIR, which at this point still holds the version being
-# replaced. That is why this script uses only bashselfupdate_latest_tag and
-# BASHSELFUPDATE_RELEASE_BRANCH and spells the checkout out below: see the note
+# replaced. That is why this script uses only bashselfupdate_latest_tag,
+# bashselfupdate_remote_tags and BASHSELFUPDATE_RELEASE_BRANCH, and spells the
+# checkout out below: see the note
 # there. It sources load.bash, the entry point every release since v1.0.0
 # ships, so which files make up the library is decided in that one file, and
 # the branch a checkout sits on is named in one place.
@@ -62,8 +63,9 @@ source "$INSTALL_DIR/load.bash"
 # bootstrap: it sources from $INSTALL_DIR, which still holds the version being
 # replaced, so depending on a function to install the version that defines it
 # fails on exactly the update that introduces it. A bootstrap cannot call
-# forward into what it is bootstrapping. latest_tag and the branch constant are
-# the minimum it needs, and both have been stable since v1.0.0.
+# forward into what it is bootstrapping. latest_tag, remote_tags and the branch
+# constant are the minimum it needs, and all three have been stable since
+# v1.0.0.
 if [[ -n "$REQUESTED_TAG" ]]; then
   TAG="$REQUESTED_TAG"
 else
@@ -81,8 +83,17 @@ else
   fi
 fi
 
+# The checkout fails for one of two causes: no such tag, or local edits the tag
+# would overwrite. Each message names the command that shows the way out.
 if ! git -C "$INSTALL_DIR" checkout -B "$BASHSELFUPDATE_RELEASE_BRANCH" "$TAG" --quiet; then
-  error "could not check out $TAG"
+  if ! git -C "$INSTALL_DIR" rev-parse --quiet --verify "refs/tags/$TAG" >/dev/null; then
+    error "no release $TAG in $REPO_URL; the published releases are:"
+    bashselfupdate_remote_tags "$INSTALL_DIR" | sed 's/^/  /' >&2 || true
+    error "list them again with: git ls-remote --tags --refs $REPO_URL 'v*'"
+  else
+    error "local edits in $INSTALL_DIR would be overwritten by $TAG"
+    error "see them with: git -C $INSTALL_DIR status"
+  fi
   exit 1
 fi
 

@@ -122,11 +122,19 @@ bashselfupdate_notify() {
   # ordering actually does that.
   bashselfupdate_state_write "$tool" "$current" "" ""
 
-  local latest
-  if ! latest=$(bashselfupdate_latest_tag "$directory" "$remote" 2>/dev/null) || [[ -z "$latest" ]]; then
-    bashselfupdate_state_write "$tool" "$current" "" "could not read tags from $remote"
-    return 0
-  fi
+  local latest status=0
+  latest=$(bashselfupdate_latest_tag "$directory" "$remote" 2>/dev/null) || status=$?
+  case "$status" in
+    0) ;;
+    1)
+      bashselfupdate_state_write "$tool" "$current" "" "no v* release published on $remote"
+      return 0
+      ;;
+    *)
+      bashselfupdate_state_write "$tool" "$current" "" "could not read tags from $remote"
+      return 0
+      ;;
+  esac
 
   bashselfupdate_state_write "$tool" "$current" "$latest" ""
 

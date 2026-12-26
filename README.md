@@ -279,8 +279,8 @@ interval exists to bound the request rate, and only this ordering does that.
 | `bashselfupdate_changelog <dir> <from> <to>` | Commit subjects, one per line, newest first |
 | `bashselfupdate_current_version <dir>` | The highest release tag on HEAD, or non-zero |
 | `bashselfupdate_describe <dir>` | Human-readable, tagged or not |
-| `bashselfupdate_latest_tag <dir> [remote]` | Newest published release |
-| `bashselfupdate_remote_tags <dir> [remote]` | Every `v*` tag |
+| `bashselfupdate_latest_tag <dir> [remote]` | Newest published release. Returns 1 when none is published, 2 when the remote cannot be read |
+| `bashselfupdate_remote_tags <dir> [remote]` | Every `v*` tag. Returns non-zero when the remote cannot be read |
 | `bashselfupdate_compare_versions <a> <b>` | `-1`, `0` or `1` |
 | `bashselfupdate_is_valid_version <v>` | Exit status |
 | `bashselfupdate_is_prerelease <v>` | Exit status |

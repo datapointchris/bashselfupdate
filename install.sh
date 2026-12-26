@@ -67,7 +67,15 @@ source "$INSTALL_DIR/load.bash"
 if [[ -n "$REQUESTED_TAG" ]]; then
   TAG="$REQUESTED_TAG"
 else
-  if ! TAG=$(bashselfupdate_latest_tag "$INSTALL_DIR"); then
+  # latest_tag returns 2 when the remote could not be read. An installed
+  # version older than that status returns 1 for both causes.
+  status=0
+  TAG=$(bashselfupdate_latest_tag "$INSTALL_DIR") || status=$?
+  if [[ $status -eq 2 ]]; then
+    error "could not read tags from $REPO_URL"
+    error "to see git's reason, run: git ls-remote --tags --refs $REPO_URL 'v*'"
+    exit 1
+  elif [[ $status -ne 0 ]]; then
     error "no v* release tags found in $REPO_URL"
     exit 1
   fi

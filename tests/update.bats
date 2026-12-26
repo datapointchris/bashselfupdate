@@ -89,7 +89,7 @@ setup() {
   assert_output "v2.0.0"
 }
 
-@test "latest_tag fails when nothing is published" {
+@test "latest_tag tells a remote with no releases from one it cannot read" {
   local empty
   empty=$(make_repo "$BATS_TEST_TMPDIR/untagged")
   git -C "$empty" commit --allow-empty --quiet -m initial
@@ -97,7 +97,11 @@ setup() {
   make_checkout "$empty" "$BATS_TEST_TMPDIR/untagged-clone" HEAD >/dev/null 2>&1 || true
 
   run bashselfupdate_latest_tag "$BATS_TEST_TMPDIR/untagged-clone"
-  assert_failure
+  assert_failure 1
+
+  git -C "$CHECKOUT" remote set-url origin "$BATS_TEST_TMPDIR/does-not-exist"
+  run bashselfupdate_latest_tag "$CHECKOUT"
+  assert_failure 2
 }
 
 @test "check reports the pair when behind" {

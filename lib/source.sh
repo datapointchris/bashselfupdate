@@ -61,6 +61,12 @@ bashselfupdate_describe() {
 
 # Echoes every v* tag the remote publishes, one per line.
 #
+# Returns git's non-zero status when the remote cannot be read, and 0 with no
+# output when it publishes no v* tag. ls-remote's output is captured before it
+# is parsed, because a pipeline returns its last command's status. A failed
+# read piped straight into the parser would return 0 and read as a remote with
+# no releases.
+#
 # The 'v*' pattern only narrows what the remote sends. _bashselfupdate_highest
 # still checks each tag against _bashselfupdate_is_release_tag.
 #
@@ -70,11 +76,16 @@ bashselfupdate_remote_tags() {
   local directory="$1"
   local remote="${2:-$BASHSELFUPDATE_DEFAULT_REMOTE}"
 
-  _bashselfupdate_git "$directory" ls-remote --tags --refs "$remote" 'v*' \
-    | awk '{print $2}' | sed 's|^refs/tags/||'
+  local listing
+  listing=$(_bashselfupdate_git "$directory" ls-remote --tags --refs "$remote" 'v*') || return
+  [[ -n "$listing" ]] || return 0
+  printf '%s\n' "$listing" | awk '{print $2}' | sed 's|^refs/tags/||'
 }
 
-# Echoes the newest tag the remote publishes, or nothing.
+# Echoes the newest tag the remote publishes.
+#
+# Returns 1 when the remote publishes no release, and 2 when the remote could
+# not be read. An installer or a notice can then name the cause.
 #
 # Pre-releases are skipped unless BASHSELFUPDATE_ALLOW_PRERELEASE is set. This
 # matches the siblings, where the same default is spelled `AllowPrerelease` and
@@ -87,7 +98,9 @@ bashselfupdate_latest_tag() {
   local skip_prereleases=skip-prereleases
   [[ -z ${BASHSELFUPDATE_ALLOW_PRERELEASE+x} ]] || skip_prereleases=""
 
-  _bashselfupdate_highest "$skip_prereleases" < <(bashselfupdate_remote_tags "$directory" "$remote")
+  local tags
+  tags=$(bashselfupdate_remote_tags "$directory" "$remote") || return 2
+  _bashselfupdate_highest "$skip_prereleases" <<<"$tags"
 }
 
 # Whether a tag names a release: a leading v, then a valid version.

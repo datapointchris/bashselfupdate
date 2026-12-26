@@ -51,6 +51,22 @@ _bashselfupdate_gate() {
     return 1
   fi
 
+  # Second, the order the siblings share: the opt-out, the dev checkout, the
+  # terminal, CI. So a working copy gives that reason wherever it runs.
+  #
+  # Failing closed: a checkout that cannot be read, or that sits on an untagged
+  # commit, is treated as a dev checkout. A false negative here would print a
+  # wrong notice on every command in a working copy.
+  local current
+  current=$(bashselfupdate_current_version "$directory" 2>/dev/null) || {
+    BASHSELFUPDATE_SKIP_REASON=dev-checkout
+    return 1
+  }
+  if ! bashselfupdate_is_valid_version "$current"; then
+    BASHSELFUPDATE_SKIP_REASON=dev-checkout
+    return 1
+  fi
+
   # Both streams, so `tool list > out 2>&1` stays clean. `tool list | jq` is
   # also suppressed, which is the conservative reading and matches gh.
   #
@@ -67,19 +83,6 @@ _bashselfupdate_gate() {
 
   if [[ -n ${CI+x} || -n ${BUILD_NUMBER+x} || -n ${RUN_ID+x} || -n ${GITHUB_ACTIONS+x} || -n ${CODESPACES+x} ]]; then
     BASHSELFUPDATE_SKIP_REASON=ci
-    return 1
-  fi
-
-  # Failing closed: a checkout that cannot be read, or that sits on an untagged
-  # commit, is treated as a dev checkout. A false negative here would print a
-  # wrong notice on every command in a working copy.
-  local current
-  current=$(bashselfupdate_current_version "$directory" 2>/dev/null) || {
-    BASHSELFUPDATE_SKIP_REASON=dev-checkout
-    return 1
-  }
-  if ! bashselfupdate_is_valid_version "$current"; then
-    BASHSELFUPDATE_SKIP_REASON=dev-checkout
     return 1
   fi
 

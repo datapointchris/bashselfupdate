@@ -186,9 +186,7 @@ notify_interactively() {
   add_release "$CHECKOUT" v9.9.9
   git -C "$CHECKOUT" tag -d v9.9.9 >/dev/null
 
-  # Terminal detection runs before the checkout is inspected, so it has to be
-  # satisfied first or this would report not-a-tty and prove nothing.
-  BASHSELFUPDATE_INTERACTIVE=1 run bashselfupdate_enabled demo "$CHECKOUT"
+  run bashselfupdate_enabled demo "$CHECKOUT"
   assert_failure
   assert_output "dev-checkout"
 }
@@ -196,7 +194,7 @@ notify_interactively() {
 @test "enabled reports a directory that is not a checkout at all" {
   mkdir -p "$BATS_TEST_TMPDIR/plain"
 
-  BASHSELFUPDATE_INTERACTIVE=1 run bashselfupdate_enabled demo "$BATS_TEST_TMPDIR/plain"
+  run bashselfupdate_enabled demo "$BATS_TEST_TMPDIR/plain"
   assert_failure
   assert_output "dev-checkout"
 }

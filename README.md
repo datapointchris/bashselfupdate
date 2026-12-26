@@ -72,8 +72,8 @@ mytool update                                               # moves it; a second
 ```
 
 **When the notice does not appear, ask `bashselfupdate_enabled` first.** It
-prints why the check was skipped: `disabled`, `not-a-tty`, `ci` or
-`dev-checkout`. It prints nothing when the check would run. Call it from a
+prints why the check was skipped: `disabled`, `dev-checkout`, `not-a-tty` or
+`ci`. It prints nothing when the check would run. Call it from a
 terminal, never inside `$(...)`. A command substitution is a pipe, so a
 captured answer always reads `not-a-tty`.
 
@@ -117,9 +117,9 @@ Nothing is printed when any of these hold. They are checked in this order, and
 | Condition | `enabled` prints | Why |
 | --- | --- | --- |
 | `NO_AUTO_UPDATE` or `MYTOOL_NO_AUTO_UPDATE` is set | `disabled` | Opted out |
+| The checkout does not sit exactly on a release tag | `dev-checkout` | A working copy, not a release |
 | stdout or stderr is not a terminal | `not-a-tty` | `mytool list > out 2>&1` must stay clean |
 | `CI`, `BUILD_NUMBER`, `RUN_ID`, `GITHUB_ACTIONS` or `CODESPACES` is set | `ci` | Not a human |
-| The checkout does not sit exactly on a release tag | `dev-checkout` | A working copy, not a release |
 | A check already ran within the interval | nothing | One lookup per day, not per invocation |
 
 The opt-out is presence-only, so any value counts. `NO_AUTO_UPDATE=0` disables

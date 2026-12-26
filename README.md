@@ -41,8 +41,9 @@ installs from a fork, and points an existing checkout's `origin` at it. Without
 it, a re-run keeps the `origin` the checkout already has.
 
 It requires `git`, `jq` and bash 3.2 or later, on Linux or macOS. Bash 3.2 is
-the one macOS ships, so a stock Mac needs no Homebrew bash. The library itself
-calls no `curl`, no GitHub API and needs no token.
+the one macOS ships, so a stock Mac needs no Homebrew bash. CI runs the suite
+on Linux and refuses any bash 4 construct. No CI job runs on macOS. The library
+itself calls no `curl`, no GitHub API and needs no token.
 
 ## Starting from scratch
 

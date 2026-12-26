@@ -104,6 +104,20 @@ setup() {
   assert_failure 2
 }
 
+# The notify path reads tags in front of the command the user typed, so a
+# remote that accepts a connection and never answers must not hold it. The ssh
+# here connects to nothing and never answers.
+@test "latest_tag gives up on a remote that never answers" {
+  git -C "$CHECKOUT" remote set-url origin "ssh://example.invalid/repo"
+  export GIT_SSH_COMMAND='exec sleep 60 #'
+  BASHSELFUPDATE_REMOTE_READ_SECONDS=1
+
+  local started=$SECONDS
+  run bashselfupdate_latest_tag "$CHECKOUT"
+  assert_failure 3
+  ((SECONDS - started < 10))
+}
+
 @test "check reports the pair when behind" {
   run bashselfupdate_check "$CHECKOUT"
   assert_success

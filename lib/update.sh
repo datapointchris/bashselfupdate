@@ -7,6 +7,10 @@
 
 BASHSELFUPDATE_RELEASE_BRANCH="release"
 
+# How long a fetch may run, in seconds. A fetch moves objects, so it gets the
+# sixty seconds goselfupdate's HTTP client gives a download.
+BASHSELFUPDATE_FETCH_SECONDS=60
+
 # Echoes "<current> <latest>" when a newer tag exists, nothing when current.
 # Returns non-zero when the checkout or the remote cannot be read.
 bashselfupdate_check() {
@@ -92,7 +96,8 @@ bashselfupdate_checkout_latest() {
 _bashselfupdate_fetch_latest() {
   local directory="$1" remote="$2"
 
-  _bashselfupdate_git "$directory" fetch --tags --force --quiet "$remote" || return 1
+  _bashselfupdate_git --within "$BASHSELFUPDATE_FETCH_SECONDS" "$directory" \
+    fetch --tags --force --quiet "$remote" || return 1
   bashselfupdate_latest_tag "$directory" "$remote"
 }
 

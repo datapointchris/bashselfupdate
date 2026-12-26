@@ -79,7 +79,10 @@ to that function once.
 - **The network** is reached only by the two remote operations, both through
   that function: `ls-remote` in `bashselfupdate_remote_tags`, and `fetch` in
   `_bashselfupdate_fetch_latest`, which `update` and `checkout_latest` share. Notify reaches it only through
-  `bashselfupdate_latest_tag`.
+  `bashselfupdate_latest_tag`. Each runs through `_bashselfupdate_git --within`
+  under a deadline: `BASHSELFUPDATE_REMOTE_READ_SECONDS` for ls-remote and
+  `BASHSELFUPDATE_FETCH_SECONDS` for fetch. A git call that reaches the network
+  takes `--within`.
 - **The one file this library writes** is the state file, written only by
   `bashselfupdate_state_write` and read only by `bashselfupdate_state_read`.
 - **`install.sh` is the one exception.** It calls git itself, because it

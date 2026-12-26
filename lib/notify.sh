@@ -120,7 +120,11 @@ bashselfupdate_notify() {
   # rate-limited or offline user retries on every single invocation until the
   # window resets. An interval exists to bound the request rate, and only this
   # ordering actually does that.
-  bashselfupdate_state_write "$tool" "$current" "" ""
+  #
+  # The stamp says the check did not finish. Every outcome below overwrites it,
+  # so it survives only a check that was interrupted, and that one never reads
+  # as healthy.
+  bashselfupdate_state_write "$tool" "$current" "" "the check did not finish"
 
   local latest status=0
   latest=$(bashselfupdate_latest_tag "$directory" "$remote" 2>/dev/null) || status=$?
@@ -128,6 +132,11 @@ bashselfupdate_notify() {
     0) ;;
     1)
       bashselfupdate_state_write "$tool" "$current" "" "no v* release published on $remote"
+      return 0
+      ;;
+    3)
+      bashselfupdate_state_write "$tool" "$current" "" \
+        "no answer from $remote within ${BASHSELFUPDATE_REMOTE_READ_SECONDS}s"
       return 0
       ;;
     *)

@@ -266,6 +266,12 @@ file" is observable proof that the network was never touched.
 The timestamp is written **before** the lookup. `gh` stamps only on success, so
 an offline user retries on every invocation until the window resets. An
 interval exists to bound the request rate, and only this ordering does that.
+That first write carries `last_error` "the check did not finish". The lookup's
+outcome overwrites it, so it stays only when a check was interrupted.
+
+The lookup has a deadline of 5 seconds. A remote that never answers ends the
+lookup, and `last_error` names the remote and the deadline. The fetch that
+`update` and `checkout_latest` run has a deadline of 60 seconds.
 
 ## The functions — what each takes and prints, since a library has no `--help`
 
@@ -279,7 +285,7 @@ interval exists to bound the request rate, and only this ordering does that.
 | `bashselfupdate_changelog <dir> <from> <to>` | Commit subjects, one per line, newest first |
 | `bashselfupdate_current_version <dir>` | The highest release tag on HEAD, or non-zero |
 | `bashselfupdate_describe <dir>` | Human-readable, tagged or not |
-| `bashselfupdate_latest_tag <dir> [remote]` | Newest published release. Returns 1 when none is published, 2 when the remote cannot be read |
+| `bashselfupdate_latest_tag <dir> [remote]` | Newest published release. Returns 1 when none is published, 2 when the remote cannot be read, 3 when it does not answer within 5 seconds |
 | `bashselfupdate_remote_tags <dir> [remote]` | Every `v*` tag. Returns non-zero when the remote cannot be read |
 | `bashselfupdate_compare_versions <a> <b>` | `-1`, `0` or `1` |
 | `bashselfupdate_is_valid_version <v>` | Exit status |

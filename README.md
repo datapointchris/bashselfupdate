@@ -151,14 +151,16 @@ A worked `mytool update`:
 
 ```bash
 update)
-  if ! bashselfupdate_current_version "$MYTOOL_APP_DIR" >/dev/null; then
-    echo "✗ not on a release: $(bashselfupdate_describe "$MYTOOL_APP_DIR")" >&2
-    exit 1
-  fi
-  if ! moved=$(bashselfupdate_update "$MYTOOL_APP_DIR"); then
-    echo "✗ no reachable remote, no release, or local edits in the way" >&2
-    exit 1
-  fi
+  status=0
+  moved=$(bashselfupdate_update "$MYTOOL_APP_DIR") || status=$?
+  case "$status" in
+    0) ;;
+    1) echo "✗ the remote publishes no release" >&2; exit 1 ;;
+    2) echo "✗ could not read the remote" >&2; exit 1 ;;
+    3) echo "✗ no answer from the remote" >&2; exit 1 ;;
+    4) echo "✗ not on a release: $(bashselfupdate_describe "$MYTOOL_APP_DIR")" >&2; exit 1 ;;
+    *) echo "✗ local edits are in the way; see git status" >&2; exit 1 ;;
+  esac
   if [[ -z "$moved" ]]; then
     echo "✓ already at $(bashselfupdate_current_version "$MYTOOL_APP_DIR")"
     exit 0
@@ -169,12 +171,18 @@ update)
   ;;
 ```
 
-`update` returns one non-zero for four causes: a checkout off a release tag, an
-unreachable remote, a remote with no releases, and uncommitted edits that the
-new release would overwrite. The first is what anyone running the tool from a
-clone hits. "No reachable remote" would mislead them. So the worked command
-asks `bashselfupdate_current_version` first and gives that case its own
-message.
+`update` returns a status for each cause of failure, so the worked command
+gives each one its own message:
+
+| Status | Cause |
+| --- | --- |
+| 1 | The remote publishes no release |
+| 2 | The remote could not be read |
+| 3 | The remote gave no answer within the deadline |
+| 4 | HEAD sits on no release tag, as in a clone of the tool's source |
+| 5 | The new release would overwrite uncommitted edits |
+
+1 to 3 are the statuses `bashselfupdate_latest_tag` returns.
 
 It never moves a checkout backward. It checks out onto the `release` branch,
 never a detached HEAD. `changelog` is silent on failure, because a missing
@@ -192,9 +200,9 @@ any starting commit: a branch, an older tag or an untagged commit. It is
 idempotent, which is what makes re-running an installer safe.
 
 It never overwrites uncommitted edits. When the release changes a file that has
-some, it leaves the checkout as it was, prints nothing and returns non-zero. An
-unreachable remote and a remote with no releases do the same, so give the
-failure a message in your installer.
+some, it leaves the checkout as it was, prints nothing and returns 5. An
+unreachable remote and a remote with no releases do the same, with `update`'s
+statuses 1 to 3, so give each failure a message in your installer.
 
 **Replace `git pull` in your installer with it.** A checkout that `update` has
 moved has no upstream to pull from. On a detached HEAD, which a plain

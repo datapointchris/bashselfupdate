@@ -178,7 +178,7 @@ setup() {
   git -C "$CHECKOUT" remote set-url origin "$BATS_TEST_TMPDIR/does-not-exist"
 
   run bashselfupdate_update "$CHECKOUT"
-  assert_failure
+  assert_failure 2
   assert_equal "$(bashselfupdate_current_version "$CHECKOUT")" "v1.0.0"
 }
 
@@ -196,7 +196,7 @@ setup() {
   git clone --quiet "$ORIGIN" "$fresh"
 
   run bashselfupdate_update "$fresh"
-  assert_failure
+  assert_failure 4
 
   run bashselfupdate_checkout_latest "$fresh"
   assert_success

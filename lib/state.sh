@@ -64,12 +64,27 @@ bashselfupdate_state_filename() {
   echo "autoupdate-${1}.json"
 }
 
+# The shape of a tool name: a letter or underscore, then letters, digits,
+# underscores and hyphens.
+#
+# The name becomes a directory and the prefix of the tool's environment
+# variables. So it may hold no slash or dot, which would move the path, and it
+# must start where a variable name can start.
+BASHSELFUPDATE_TOOL_NAME_PATTERN='^[A-Za-z_][A-Za-z0-9_-]*$'
+
+# Whether a caller's tool name has that shape.
+_bashselfupdate_is_tool_name() {
+  [[ "$1" =~ $BASHSELFUPDATE_TOOL_NAME_PATTERN ]]
+}
+
 # Echoes the path of this machine's state file for a tool, under
 # XDG_STATE_HOME, or ~/.local/state when that is unset. Creates nothing.
+# Returns non-zero, echoing nothing, for a tool name of any other shape.
 #
 # Usage: bashselfupdate_state_path <tool>
 bashselfupdate_state_path() {
   local tool="$1" filename
+  _bashselfupdate_is_tool_name "$tool" || return 1
   filename=$(bashselfupdate_state_filename "$(bashselfupdate_machine)")
   echo "${XDG_STATE_HOME:-$HOME/.local/state}/${tool}/${filename}"
 }
@@ -84,7 +99,7 @@ bashselfupdate_state_path() {
 bashselfupdate_state_read() {
   local tool="$1" field="$2"
   local path
-  path=$(bashselfupdate_state_path "$tool")
+  path=$(bashselfupdate_state_path "$tool") || return 0
 
   [[ -f "$path" ]] || return 0
   jq -r --arg field "$field" '.[$field] // "" | tostring' "$path" 2>/dev/null || true
@@ -104,7 +119,7 @@ bashselfupdate_state_read() {
 bashselfupdate_state_write() {
   local tool="$1" current="${2:-}" latest="${3:-}" error="${4:-}"
   local path directory filename now epoch
-  path=$(bashselfupdate_state_path "$tool")
+  path=$(bashselfupdate_state_path "$tool") || return 0
   directory=$(dirname "$path")
   filename=$(basename "$path")
 

@@ -199,6 +199,18 @@ notify_interactively() {
   assert_output "dev-checkout"
 }
 
+@test "a tool name carrying shell code is refused and never run" {
+  # The name closes the variable expansion it is written into and writes a
+  # file. It stays a working command once uppercased into a variable prefix.
+  local name="a+x} ]]; :>RAN; [[ \${a"
+  cd "$BATS_TEST_TMPDIR"
+  run bashselfupdate_enabled "$name" "$CHECKOUT"
+  assert_failure
+  assert_output "invalid-tool-name"
+  [[ ! -e "$BATS_TEST_TMPDIR/RAN" ]]
+  [[ ! -d "$XDG_STATE_HOME" ]] || [[ -z "$(ls -A "$XDG_STATE_HOME")" ]]
+}
+
 @test "terminal detection can be forced off as well as on" {
   # The affordance is symmetric: a tool piping into a pager passes 0.
   BASHSELFUPDATE_INTERACTIVE=0 run bashselfupdate_enabled demo "$CHECKOUT"

@@ -73,8 +73,8 @@ mytool update                                               # moves it; a second
 ```
 
 **When the notice does not appear, ask `bashselfupdate_enabled` first.** It
-prints why the check was skipped: `disabled`, `dev-checkout`, `not-a-tty` or
-`ci`. It prints nothing when the check would run. Call it from a
+prints why the check was skipped: `invalid-tool-name`, `disabled`,
+`dev-checkout`, `not-a-tty` or `ci`. It prints nothing when the check would run. Call it from a
 terminal, never inside `$(...)`. A command substitution is a pipe, so a
 captured answer always reads `not-a-tty`.
 
@@ -113,10 +113,11 @@ update notice must not be able to break the command the user actually typed.
 `mytool update` is where errors are printed.
 
 Nothing is printed when any of these hold. They are checked in this order, and
-`bashselfupdate_enabled` prints the reason for the first four.
+`bashselfupdate_enabled` prints the reason for the first five.
 
 | Condition | `enabled` prints | Why |
 | --- | --- | --- |
+| The tool name is not a letter or `_`, then letters, digits, `_` and `-` | `invalid-tool-name` | The name becomes a variable prefix and a directory |
 | `NO_AUTO_UPDATE` or `MYTOOL_NO_AUTO_UPDATE` is set | `disabled` | Opted out |
 | The checkout does not sit exactly on a release tag | `dev-checkout` | A working copy, not a release |
 | stdout or stderr is not a terminal | `not-a-tty` | `mytool list > out 2>&1` must stay clean |

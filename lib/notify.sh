@@ -12,6 +12,7 @@ BASHSELFUPDATE_DEFAULT_INTERVAL=86400
 #
 # Echoes the skip reason and returns non-zero when it may not, so a caller can
 # report why a tool has gone quiet. Returns 0 and echoes nothing when it may.
+# The reasons are invalid-tool-name, disabled, dev-checkout, not-a-tty and ci.
 #
 # Note that the terminal check reads *this* call's stdout. Capturing the reason
 # with $(...) therefore reports not-a-tty, because a command substitution is a
@@ -39,19 +40,28 @@ bashselfupdate_enabled() {
 # decides before stdout is read.
 _bashselfupdate_gate() {
   local tool="$1" directory="$2"
-  local prefix
-  prefix=$(_bashselfupdate_env_prefix "$tool")
   BASHSELFUPDATE_SKIP_REASON=""
+
+  # First, because the tool name becomes a variable name and a path below. A
+  # name of any other shape is the calling tool's mistake, and is refused
+  # rather than read.
+  if ! _bashselfupdate_is_tool_name "$tool"; then
+    BASHSELFUPDATE_SKIP_REASON=invalid-tool-name
+    return 1
+  fi
 
   # Presence-only, any value including empty -- the NO_COLOR convention -- so
   # that NO_AUTO_UPDATE=0 cannot mean "on". ${VAR+x} is the only spelling of
-  # "set, even to the empty string" in bash.
-  if [[ -n ${NO_AUTO_UPDATE+x} ]] || eval "[[ -n \${${prefix}_NO_AUTO_UPDATE+x} ]]"; then
+  # "set, even to the empty string" in bash. The per-tool variable is read by
+  # indirect expansion, so the tool name is never parsed as code.
+  local opt_out
+  opt_out="$(_bashselfupdate_env_prefix "$tool")_NO_AUTO_UPDATE"
+  if [[ -n ${NO_AUTO_UPDATE+x} || -n ${!opt_out+x} ]]; then
     BASHSELFUPDATE_SKIP_REASON=disabled
     return 1
   fi
 
-  # Second, the order the siblings share: the opt-out, the dev checkout, the
+  # Then the order the siblings share: the opt-out, the dev checkout, the
   # terminal, CI. So a working copy gives that reason wherever it runs.
   #
   # Failing closed: a checkout that cannot be read, or that sits on an untagged
@@ -178,12 +188,18 @@ _bashselfupdate_env_prefix() {
 
 # Seconds between checks. A per-tool variable outranks the every-tool one, and
 # both accept 30s, 45m, 12h, 7d or a bare number of seconds.
+#
+# The per-tool variable is read by indirect expansion, so its value and the
+# tool name stay data. A tool name that cannot prefix a variable name has no
+# per-tool interval.
 _bashselfupdate_interval() {
   local tool="$1"
-  local prefix raw parsed
-  prefix=$(_bashselfupdate_env_prefix "$tool")
+  local name raw="" parsed
 
-  raw=$(eval "echo \${${prefix}_AUTO_UPDATE_INTERVAL:-}")
+  if _bashselfupdate_is_tool_name "$tool"; then
+    name="$(_bashselfupdate_env_prefix "$tool")_AUTO_UPDATE_INTERVAL"
+    raw="${!name:-}"
+  fi
   [[ -n "$raw" ]] || raw="${AUTO_UPDATE_INTERVAL:-}"
   [[ -n "$raw" ]] || {
     echo "$BASHSELFUPDATE_DEFAULT_INTERVAL"

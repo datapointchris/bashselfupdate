@@ -12,7 +12,10 @@
 # impose this file's error handling on whatever sources it.
 
 # A version, with an optional leading v and one to three numeric components.
-# Build metadata is accepted and ignored; a pre-release is validated.
+# Build metadata is accepted and ignored; a pre-release is validated. Answers by
+# exit status and prints nothing.
+#
+# Usage: bashselfupdate_is_valid_version <version>
 bashselfupdate_is_valid_version() {
   local text="${1#v}"
   [[ -n "$text" ]] || return 1
@@ -38,10 +41,13 @@ bashselfupdate_is_valid_version() {
   return 0
 }
 
-# True when a version carries a pre-release identifier.
+# True when a version carries a pre-release identifier. Answers by exit status
+# and prints nothing.
 #
 # Build metadata is stripped first: 1.2.3+build-5 has a hyphen but no
 # pre-release, and treating it as one would hide a real release.
+#
+# Usage: bashselfupdate_is_prerelease <version>
 bashselfupdate_is_prerelease() {
   local text="${1#v}"
   text="${text%%+*}"
@@ -66,6 +72,8 @@ _bashselfupdate_is_valid_prerelease() {
 
 # Echoes -1, 0 or 1 as $1 is less than, equal to, or greater than $2.
 # Invalid versions sort below valid ones.
+#
+# Usage: bashselfupdate_compare_versions <a> <b>
 bashselfupdate_compare_versions() {
   local left="${1#v}" right="${2#v}"
   local left_valid=0 right_valid=0

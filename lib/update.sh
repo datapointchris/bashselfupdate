@@ -13,6 +13,8 @@ BASHSELFUPDATE_FETCH_SECONDS=60
 
 # Echoes "<current> <latest>" when a newer tag exists, nothing when current.
 # Returns non-zero when the checkout or the remote cannot be read.
+#
+# Usage: bashselfupdate_check <dir> [remote]
 bashselfupdate_check() {
   local directory="$1"
   local remote="${2:-$BASHSELFUPDATE_DEFAULT_REMOTE}"
@@ -40,6 +42,8 @@ bashselfupdate_check() {
 # when detached, "There is no tracking information for the current branch" on
 # `release`. That is why an installer calls bashselfupdate_checkout_latest
 # rather than pulling.
+#
+# Usage: bashselfupdate_update <dir> [remote]
 bashselfupdate_update() {
   local directory="$1"
   local remote="${2:-$BASHSELFUPDATE_DEFAULT_REMOTE}"
@@ -77,6 +81,8 @@ bashselfupdate_update() {
 #
 # It exists here because every consumer's install.sh otherwise reimplements the
 # checkout-onto-a-branch line, which is the one line this library exists to own.
+#
+# Usage: bashselfupdate_checkout_latest <dir> [remote]
 bashselfupdate_checkout_latest() {
   local directory="$1"
   local remote="${2:-$BASHSELFUPDATE_DEFAULT_REMOTE}"
@@ -116,6 +122,8 @@ _bashselfupdate_checkout_release() {
 # Read from the local checkout, which already has both tags after the fetch
 # `bashselfupdate_update` performs. Silent on failure: a missing changelog must
 # never fail an update that already succeeded.
+#
+# Usage: bashselfupdate_changelog <dir> <from> <to>
 bashselfupdate_changelog() {
   local directory="$1" from="$2" to="$3"
 

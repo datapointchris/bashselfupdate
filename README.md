@@ -276,23 +276,19 @@ lookup, and `last_error` names the remote and the deadline. The fetch that
 
 ## The functions — what each takes and prints, since a library has no `--help`
 
-| Function | Does |
-| --- | --- |
-| `bashselfupdate_notify <tool> <dir> [remote] [verb]` | Gate, throttle, one line naming `<tool> <verb>`. Never fails |
-| `bashselfupdate_enabled <tool> <dir>` | Echoes the skip reason, or nothing |
-| `bashselfupdate_check <dir> [remote]` | `<current> <latest>` when behind |
-| `bashselfupdate_update <dir> [remote]` | Moves a released checkout; `<from> <to>` |
-| `bashselfupdate_checkout_latest <dir> [remote]` | Moves it from *any* commit; echoes the tag. For installers |
-| `bashselfupdate_changelog <dir> <from> <to>` | Commit subjects, one per line, newest first |
-| `bashselfupdate_current_version <dir>` | The highest release tag on HEAD, or non-zero |
-| `bashselfupdate_describe <dir>` | Human-readable, tagged or not |
-| `bashselfupdate_latest_tag <dir> [remote]` | Newest published release. Returns 1 when none is published, 2 when the remote cannot be read, 3 when it does not answer within 5 seconds |
-| `bashselfupdate_remote_tags <dir> [remote]` | Every `v*` tag. Returns non-zero when the remote cannot be read |
-| `bashselfupdate_compare_versions <a> <b>` | `-1`, `0` or `1` |
-| `bashselfupdate_is_valid_version <v>` | Exit status |
-| `bashselfupdate_is_prerelease <v>` | Exit status |
-| `bashselfupdate_machine` | The machine name the state file carries |
-| `bashselfupdate_version` | This library's own release |
+Each public function is a top-level `bashselfupdate_*` definition in
+`load.bash` or a file under `lib/`. A name that starts `_bashselfupdate_` is the
+library's own, and not for a consumer to call. The comment directly above each
+definition is that function's contract. It says what the function prints and
+what it returns. Its `# Usage:` line gives the arguments.
+
+Run these from the library's directory. The first lists every public function.
+The second prints each one's arguments.
+
+```bash
+grep -n '^bashselfupdate_[a-z_]*()' load.bash lib/*.sh
+grep -h '^# Usage: bashselfupdate_' load.bash lib/*.sh
+```
 
 `[remote]` defaults to `origin` everywhere it appears, and `[verb]` to `update`.
 

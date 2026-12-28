@@ -22,6 +22,8 @@ BASHSELFUPDATE_UNKNOWN_MACHINE=unknown
 # goselfupdate and pyselfupdate reduce it identically. A library that reduced it
 # differently would put one box's state under two names, and neither box would
 # then see the other's.
+#
+# Usage: bashselfupdate_canonical_machine <hostname>
 bashselfupdate_canonical_machine() {
   local name="$1"
 
@@ -42,6 +44,8 @@ bashselfupdate_canonical_machine() {
 # uname -n rather than hostname: it is POSIX, and it is on macOS and Linux alike
 # without adding a dependency to a library whose whole dependency list is git
 # and jq.
+#
+# Usage: bashselfupdate_machine
 bashselfupdate_machine() {
   bashselfupdate_canonical_machine "$(uname -n 2>/dev/null)"
 }
@@ -54,10 +58,16 @@ bashselfupdate_machine() {
 # fields this file carries -- the version installed here and the instant this
 # box last checked -- describe one machine, so the split costs nothing and makes
 # the collision unreachable.
+#
+# Usage: bashselfupdate_state_filename <machine>
 bashselfupdate_state_filename() {
   echo "autoupdate-${1}.json"
 }
 
+# Echoes the path of this machine's state file for a tool, under
+# XDG_STATE_HOME, or ~/.local/state when that is unset. Creates nothing.
+#
+# Usage: bashselfupdate_state_path <tool>
 bashselfupdate_state_path() {
   local tool="$1" filename
   filename=$(bashselfupdate_state_filename "$(bashselfupdate_machine)")
@@ -69,6 +79,8 @@ bashselfupdate_state_path() {
 # A corrupt file reads as empty rather than failing: the file is a throttle, and
 # breaking a user's command because the throttle cannot be read would be worse
 # than checking one extra time.
+#
+# Usage: bashselfupdate_state_read <tool> <field>
 bashselfupdate_state_read() {
   local tool="$1" field="$2"
   local path
@@ -132,6 +144,8 @@ bashselfupdate_state_write() {
 # Reads checked_at_epoch rather than checked_at: BSD date on macOS cannot parse
 # ISO-8601 without -j -f gymnastics, and that redundant field exists precisely
 # so this comparison is one subtraction.
+#
+# Usage: bashselfupdate_state_is_due <tool> <interval-seconds>
 bashselfupdate_state_is_due() {
   local tool="$1" interval_seconds="$2"
   local last now

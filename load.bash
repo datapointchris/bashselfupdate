@@ -20,6 +20,8 @@ source "$BASHSELFUPDATE_DIR/lib/update.sh"
 source "$BASHSELFUPDATE_DIR/lib/notify.sh"
 
 # This library's own version, so a consumer can report what it loaded.
+#
+# Usage: bashselfupdate_version
 bashselfupdate_version() {
   bashselfupdate_current_version "$BASHSELFUPDATE_DIR"
 }

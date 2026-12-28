@@ -109,6 +109,8 @@ _bashselfupdate_git() {
 # v0.1.0 is told on every run that v0.2.0 is available. Taking the highest by
 # this library's own comparator is the only answer that matches what was
 # installed.
+#
+# Usage: bashselfupdate_current_version <dir>
 bashselfupdate_current_version() {
   local directory="$1"
   _bashselfupdate_highest < <(_bashselfupdate_git "$directory" tag --points-at HEAD)
@@ -118,6 +120,8 @@ bashselfupdate_current_version() {
 #
 # For reporting only -- `v1.2.3-4-gabc1234` on an untagged commit. Never feed
 # this to the gate; see bashselfupdate_current_version for why.
+#
+# Usage: bashselfupdate_describe <dir>
 bashselfupdate_describe() {
   local directory="$1"
   _bashselfupdate_git "$directory" describe --tags --always
@@ -137,6 +141,8 @@ bashselfupdate_describe() {
 #
 # --refs strips the ^{} peeled entries an annotated tag adds, which would
 # otherwise appear as a second, identically named candidate.
+#
+# Usage: bashselfupdate_remote_tags <dir> [remote]
 bashselfupdate_remote_tags() {
   local directory="$1"
   local remote="${2:-$BASHSELFUPDATE_DEFAULT_REMOTE}"
@@ -159,6 +165,8 @@ bashselfupdate_remote_tags() {
 # matches the siblings, where the same default is spelled `AllowPrerelease` and
 # `allow_prerelease` -- and GitHub's own /releases/latest, which excludes them.
 # Precedence alone would happily offer v2.0.0-rc.1 to someone on v1.1.0.
+#
+# Usage: bashselfupdate_latest_tag <dir> [remote]
 bashselfupdate_latest_tag() {
   local directory="$1"
   local remote="${2:-$BASHSELFUPDATE_DEFAULT_REMOTE}"

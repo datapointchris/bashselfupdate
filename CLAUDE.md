@@ -34,7 +34,8 @@ The shell rules this library obeys:
   handling of the program that sourced it.
 - **Bash 3.2, never a bash 4 construct.** macOS ships 3.2, so a bash 4
   expansion is a "bad substitution" on every invocation on a stock Mac. The
-  cross-platform workflow greps for the forbidden forms.
+  `No bash 4+ only constructs` step in `.github/workflows/cross-platform.yml`
+  greps for the forbidden forms, and its pattern is the list of them.
 
 The self-update rules it obeys, shared with both siblings:
 

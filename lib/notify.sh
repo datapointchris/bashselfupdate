@@ -179,7 +179,9 @@ _bashselfupdate_is_interactive() {
 # one step: that expansion is bash 4.0+, and macOS ships bash 3.2 and always
 # will -- so a stranger on a stock Mac would get "bad substitution" on every
 # invocation. The siblings keep a deliberately low floor for the same reason;
-# this is bash's version of that. See CLAUDE.md for the exact forms to avoid.
+# this is bash's version of that. The grep pattern in the "No bash 4+ only
+# constructs" step of .github/workflows/cross-platform.yml lists the exact
+# forms to avoid.
 _bashselfupdate_env_prefix() {
   local tool="$1"
   tool="${tool//-/_}"
